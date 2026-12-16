@@ -1,0 +1,17 @@
+# Fetched by setup.sh
+/ort/
+/lame/
+/mpeg/
+/model/spleeter/
+
+# DeepFilterNet source checkout used by build-wasm.sh (~1 GB)
+/.build/
+
+# Test audio
+/samples/
+
+# web-ext signing state
+/.amo-upload-uuid
+
+.DS_Store
+node_modules/

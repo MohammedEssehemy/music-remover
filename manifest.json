@@ -1,0 +1,22 @@
+{
+  "manifest_version": 2,
+  "name": "مزيل الموسيقى - Music Remover",
+  "version": "0.6.0",
+  "description": "Removes background music from narration and video sound, on your device (Spleeter, DeepFilterNet3).",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "music-remover@essehemy",
+      "strict_min_version": "115.0",
+      "data_collection_permissions": { "required": ["none"] }
+    },
+    "gecko_android": { "strict_min_version": "120.0" }
+  },
+  "permissions": ["webRequest", "webRequestBlocking", "storage", "<all_urls>"],
+  "background": { "page": "background.html" },
+  "icons": { "48": "icons/on.svg", "96": "icons/on.svg" },
+  "browser_action": { "default_title": "مزيل الموسيقى - Music Remover", "default_popup": "popup.html", "default_icon": "icons/off.svg" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["video/content.js"], "all_frames": true, "run_at": "document_start" }],
+  "web_accessible_resources": ["video/worklet.js", "video/worklet-env.js", "df/df.js"],
+  "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+}

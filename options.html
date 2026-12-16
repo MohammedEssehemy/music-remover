@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مزيل الموسيقى - Music Remover</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 16px; max-width: 640px; color-scheme: light dark; }
+  label { display: block; font-weight: 600; margin-top: 16px; }
+  select, input[type=range] { display: block; width: 100%; margin-top: 4px; font: inherit; }
+  textarea { display: block; width: 100%; box-sizing: border-box; min-height: 6em; font: 13px ui-monospace, monospace; margin-top: 4px; }
+  p.hint { margin: 4px 0 0; opacity: .75; font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+  button { font: inherit; padding: 6px 16px; }
+  #status { opacity: .75; }
+</style>
+
+<label class="row" style="font-weight:600"><input type="checkbox" id="defaultOn"> On for all sites by default</label>
+<p class="hint">Off: only the sites you switch on run. On: every site runs except the ones you switch off.</p>
+
+<label for="engine">Model</label>
+<select id="engine">
+  <option value="spleeter">Spleeter: separates voice from music (recommended)</option>
+  <option value="deepfilternet">DeepFilterNet: noise removal, faster</option>
+</select>
+<div id="spleeterOpts">
+  <label for="spleeterBias">Music removal strength: <span id="biasValue"></span></label>
+  <input type="range" id="spleeterBias" min="1" max="16" step="1">
+  <p class="hint">1 = model default (more music left), 6 = recommended, higher removes more music but can thin the voice.</p>
+</div>
+<div id="dfnOpts">
+  <label for="dfnAtten">Music reduction: <span id="attenValue"></span> dB</label>
+  <input type="range" id="dfnAtten" min="10" max="100" step="5">
+  <p class="hint">30 keeps a little music and a more natural voice; 100 removes as much as possible.</p>
+</div>
+
+<label class="row" style="font-weight:600"><input type="checkbox" id="video"> Also clean the sound of videos (live)</label>
+<div id="videoOpts">
+  <label for="videoAtten">Video music reduction: <span id="videoAttenValue"></span> dB</label>
+  <input type="range" id="videoAtten" min="10" max="100" step="5">
+  <p class="hint">Videos (YouTube and the like) are cleaned while they play, with DeepFilterNet; Spleeter is too slow for that. The sound is about 40 ms late. Reload the page after changing this.</p>
+</div>
+
+<label for="include">Run on URLs matching (one pattern per line)</label>
+<textarea id="include" spellcheck="false"></textarea>
+<p class="hint">* matches any text. A pattern can match any part of the URL. Example: <code>*</code> (every site), <code>fliphtml5.com</code>, <code>*.example.com/*.mp3</code></p>
+
+<label for="exclude">Ignore URLs matching</label>
+<textarea id="exclude" spellcheck="false"></textarea>
+<p class="hint">Wins over the list above. Both the audio URL and the page playing it are checked. Example: <code>youtube.com</code>, <code>/sfx/</code></p>
+
+<label for="enabledSites">Switched on for these sites</label>
+<textarea id="enabledSites" spellcheck="false"></textarea>
+<label for="disabledSites">Switched off for these sites</label>
+<textarea id="disabledSites" spellcheck="false"></textarea>
+<p class="hint">Filled by the power button in the toolbar popup. One site per line; a site also covers its subdomains, and the most specific entry wins.</p>
+
+<p class="hint">Only audio files are touched (audio Content-Type, or a URL ending in .mp3, .m4a, .ogg, .wav…).</p>
+
+<div class="row">
+  <button id="save">Save</button>
+  <button id="reset" type="button">Reset to defaults</button>
+  <span id="status"></span>
+</div>
+
+<script type="module" src="options.js"></script>
