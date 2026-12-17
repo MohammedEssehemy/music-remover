@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Uploads this version to addons.mozilla.org for signing, then runs
 # download-signed.mjs, which (once approved) keeps the signed file as
-# web-ext-artifacts/music-remover-latest.xpi, tags v<version> and makes the
-# GitHub release.
+# web-ext-artifacts/music-remover-<version>.xpi (not in git), tags v<version>
+# and makes the GitHub release with that file attached.
 # For a listed (public) version it also uploads the source archive, the listing
 # text and the reviewer notes from store/.
 #
