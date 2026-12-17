@@ -21,7 +21,6 @@ function show(s) {
   $('video').checked = s.video;
   $('videoAtten').value = s.videoAtten;
   showEngine();
-  $('include').value = s.include.join('\n');
   $('exclude').value = s.exclude.join('\n');
   $('enabledSites').value = s.enabledSites.join('\n');
   $('disabledSites').value = s.disabledSites.join('\n');
@@ -45,12 +44,11 @@ $('save').addEventListener('click', async () => {
     dfnAtten: Number($('dfnAtten').value),
     video: $('video').checked,
     videoAtten: Number($('videoAtten').value),
-    include: parsePatterns($('include').value),
     exclude: parsePatterns($('exclude').value),
     enabledSites: sites('enabledSites'),
     disabledSites: sites('disabledSites'),
   };
-  try { [...s.include, ...s.exclude].forEach(patternToRegExp); } catch (e) { status(`Bad pattern: ${e.message}`); return; }
+  try { s.exclude.forEach(patternToRegExp); } catch (e) { status(`Bad pattern: ${e.message}`); return; }
   // The sites switched on (and the hosts their audio comes from) need Firefox's
   // permission; ask straight from the click. Access no longer needed is given back by
   // the background once this is saved.
@@ -60,7 +58,7 @@ $('save').addEventListener('click', async () => {
   await browser.storage.local.set(s);
   show(s);
   status(!(await asked) ? 'Saved, but Firefox was not allowed to let it run on these sites'
-    : s.include.length ? 'Saved' : 'Saved (include list is empty, so nothing will run)');
+    : 'Saved');
 });
 
 $('reset').addEventListener('click', async () => {

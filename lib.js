@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = {
   defaultOn: false,   // run on sites with no rule of their own
   enabledSites: [],   // sites switched on (wins over defaultOn)
   disabledSites: [],  // sites switched off (wins over defaultOn)
-  include: ['*'], exclude: [],
+  exclude: [],       // "Never clean these files": URL patterns skipped on sites that are on
   engine: 'spleeter', // 'spleeter' (voice/music separation) or 'deepfilternet' (noise removal)
   spleeterBias: 6,    // how hard Spleeter leans towards calling a sound music (1 = model default)
   dfnAtten: 30,       // DeepFilterNet attenuation limit in dB (100 = full)
@@ -82,15 +82,11 @@ export function parsePatterns(text) {
   return text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 }
 
-// Compiles settings into a test over one or more URLs (the audio file and the page
-// playing it): some URL is included by a pattern, and none is excluded.
-export function makeUrlMatcher({ include, exclude }) {
-  const inc = include.map(patternToRegExp);
+// Compiles the "Never clean these files" patterns into a test over one or more URLs
+// (the audio file and the page playing it): true unless one of them matches.
+export function makeUrlMatcher({ exclude }) {
   const exc = exclude.map(patternToRegExp);
-  return (...urls) => {
-    const u = urls.filter(Boolean);
-    return u.some((x) => inc.some((r) => r.test(x))) && !u.some((x) => exc.some((r) => r.test(x)));
-  };
+  return (...urls) => !urls.filter(Boolean).some((x) => exc.some((r) => r.test(x)));
 }
 
 const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;

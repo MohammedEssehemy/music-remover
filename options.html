@@ -39,14 +39,6 @@
   <p class="hint">Videos (YouTube and the like) are cleaned while they play, with DeepFilterNet; Spleeter is too slow for that. The sound is about 40 ms late. Reload the page after changing this.</p>
 </div>
 
-<label for="include">Run on URLs matching (one pattern per line)</label>
-<textarea id="include" spellcheck="false"></textarea>
-<p class="hint">* matches any text. A pattern can match any part of the URL. Example: <code>*</code> (every site), <code>fliphtml5.com</code>, <code>*.example.com/*.mp3</code></p>
-
-<label for="exclude">Ignore URLs matching</label>
-<textarea id="exclude" spellcheck="false"></textarea>
-<p class="hint">Wins over the list above. Both the audio URL and the page playing it are checked. Example: <code>youtube.com</code>, <code>/sfx/</code></p>
-
 <label for="enabledSites">Switched on for these sites</label>
 <textarea id="enabledSites" spellcheck="false"></textarea>
 <label for="disabledSites">Switched off for these sites</label>
@@ -54,6 +46,10 @@
 <p class="hint">Filled by the power button in the toolbar popup. One site per line; a site also covers its subdomains, and the most specific entry wins.</p>
 
 <p class="hint">Only audio files are touched (audio Content-Type, or a URL ending in .mp3, .m4a, .ogg, .wav…).</p>
+
+<label for="exclude">Never clean these files (advanced)</label>
+<textarea id="exclude" spellcheck="false"></textarea>
+<p class="hint">For sites that are on: audio whose URL matches one of these patterns plays as it is, e.g. short button sounds. One pattern per line; * matches any text, and a pattern can match any part of the URL. Examples: <code>/sfx/</code>, <code>*.example.com/*click*.mp3</code></p>
 
 <div class="row">
   <button id="save">Save</button>
