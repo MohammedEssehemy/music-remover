@@ -1,4 +1,4 @@
-# Signed builds from `web-ext sign`: only the latest one is kept in the repo.
+# Signed builds: sign.sh keeps only the newest, as music-remover-latest.xpi.
 *
 !.gitignore
 !music-remover-latest.xpi

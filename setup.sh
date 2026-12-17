@@ -16,16 +16,13 @@ cd "$TMP"
 npm pack --silent "onnxruntime-web@$ORT_VERSION" >/dev/null
 tar xzf onnxruntime-web-*.tgz
 mkdir -p "$EXT/ort"
-cp package/dist/ort.wasm.min.mjs package/dist/ort-wasm-simd-threaded.mjs package/dist/ort-wasm-simd-threaded.wasm "$EXT/ort/"
-# Drop the source map link: the map is not shipped, and Firefox reports it as an error.
-sed -i.bak '/sourceMappingURL=/d' "$EXT/ort/ort.wasm.min.mjs" && rm "$EXT/ort/ort.wasm.min.mjs.bak"
-cp package/README.md "$EXT/ort/README-onnxruntime-web.md" # MIT license, named in package.json
+# Unmodified, with its source map (so Firefox finds it and reviewers can match the file).
+cp package/dist/ort.wasm.min.mjs package/dist/ort.wasm.min.mjs.map package/dist/ort-wasm-simd-threaded.mjs package/dist/ort-wasm-simd-threaded.wasm "$EXT/ort/"
 
 npm pack --silent "@breezystack/lamejs@$LAME_VERSION" >/dev/null
 mkdir lame && tar xzf breezystack-lamejs-*.tgz -C lame
 mkdir -p "$EXT/lame"
 cp lame/package/dist/lamejs.js "$EXT/lame/lamejs.js"
-cp lame/package/LICENSE* "$EXT/lame/" 2>/dev/null || echo "lamejs is LGPL-3.0" > "$EXT/lame/LICENSE"
 
 npm pack --silent "mpg123-decoder@$MPG123_VERSION" >/dev/null
 mkdir mpeg && tar xzf mpg123-decoder-*.tgz -C mpeg

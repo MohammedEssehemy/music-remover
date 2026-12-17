@@ -1,0 +1,4 @@
+# Left out of the source archive for reviewers (make-source.sh): signed builds,
+# and the engine binary that build-wasm.sh rebuilds.
+/web-ext-artifacts export-ignore
+/df/df_bg.wasm export-ignore

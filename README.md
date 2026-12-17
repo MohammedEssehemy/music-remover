@@ -111,9 +111,18 @@ cd story-voice-only
 
 ## الرخص
 
-- **موديل ومحرك DeepFilterNet:** من Hendrik Schröter، برخصة MIT أو Apache-2.0 ([المصدر](https://github.com/Rikorose/DeepFilterNet)). نسخة رخصة MIT موجودة في `LICENSE-DeepFilterNet-MIT`.
+- **موديل ومحرك DeepFilterNet:** من Hendrik Schröter، برخصة MIT أو Apache-2.0 ([المصدر](https://github.com/Rikorose/DeepFilterNet)). نصوص كل الرخص في فولدر `licenses`، وتفاصيلها في `licenses/README.md`.
 - **موديل Spleeter:** من Deezer، برخصة MIT ([المصدر](https://github.com/deezer/spleeter)). نسخة ONNX من مشروع sherpa-onnx.
 - **onnxruntime-web:** من Microsoft، برخصة MIT.
 - **lamejs:** مشفّر mp3، برخصة LGPL-3.0.
 - **mpg123-decoder:** فكّاك mp3 من Ethan Halsall برخصة MIT، ومبني على libmpg123 اللي رخصتها LGPL-2.1 ([المصدر](https://github.com/eshaz/wasm-audio-decoders)).
 - **الملفات النظيفة:** للاستخدام الشخصي بس. محتوى الكتب ملك أصحابه.
+
+## النشر على متجر Firefox
+
+- **صفحة المتجر:** النصوص بالعربي والإنجليزي والأيقونة والصور في فولدر `store`، وسياسة الخصوصية في `store/privacy-policy.md`.
+- **الرخصة:** كود الإضافة نفسه برخصة MIT (`LICENSE`).
+- **ملاحظات المراجِع:** في `store/reviewer-notes.md`، تتلزق في خانة "Notes to Reviewer" مع كل نسخة.
+- **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. الملف الموقّع بيتحفظ باسم `web-ext-artifacts/music-remover-latest.xpi`، والقديم بيتمسح. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
+- **كود المصدر:** Mozilla بتطلبه علشان ملف `df/df_bg.wasm` متجمّع من Rust. `./make-source.sh` بيعمله من آخر commit.
+- **بناء DeepFilterNet:** `build-wasm.sh` مثبّت على نفس الـ commit والـ Cargo.lock ونسخة Rust، وبيطلّع `df_bg.wasm` مطابق بالظبط للي في الإضافة.

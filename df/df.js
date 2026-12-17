@@ -258,7 +258,7 @@ function __wbg_get_imports() {
         getObject(arg0).getRandomValues(getObject(arg1));
     }, arguments) };
     imports.wbg.__wbg_newnoargs_e258087cd0daa0ea = function(arg0, arg1) {
-        const ret = new Function(getStringFromWasm0(arg0, arg1));
+        const ret = function () { return globalThis; }; // replaces a Function built from a string
         return addHeapObject(ret);
     };
     imports.wbg.__wbg_new_63b92bc8671ed464 = function(arg0) {
