@@ -66,6 +66,14 @@ function render() {
   $('grant').textContent = blocked ? 'Allow it on this site' : 'Allow these';
 }
 
+// After a change, stop this page's players so the reload gets the audio again (see
+// release-players.js). Frames the add-on may not enter are left alone.
+function releasePlayers() {
+  const run = (allFrames) => browser.tabs.executeScript(tab.id, { file: 'release-players.js', allFrames });
+  run(true).catch(() => run(false)).catch(() => {});
+  $('reload').hidden = false;
+}
+
 const checkedHosts = () => [...$('hostList').querySelectorAll('input:checked')].map((b) => b.value);
 
 // Asks Firefox, and tells the background what for: it saves the change once Firefox
@@ -74,7 +82,7 @@ function ask(origins, intent) {
   const asked = origins.length ? browser.permissions.request({ origins }) : Promise.resolve(true);
   browser.runtime.sendMessage({ type: 'intent', intent: { origins, ...intent } }).catch(() => {});
   return asked.catch(() => false).then(async (ok) => {
-    if (ok) $('reload').hidden = false;
+    if (ok) releasePlayers();
     await refresh();
     return ok;
   });
@@ -84,7 +92,7 @@ $('power').addEventListener('click', async () => {
   if (isSiteOn(site, settings)) {
     // Off needs no permission; the background gives back the access the site had.
     await browser.storage.local.set(setSite(site, false, settings));
-    $('reload').hidden = false;
+    releasePlayers();
     return refresh();
   }
   const hosts = checkedHosts();
@@ -99,7 +107,7 @@ $('grant').addEventListener('click', () => {
 $('global').addEventListener('change', async (e) => {
   if (e.target.checked) return ask([ALL_SITES], { defaultOn: true });
   await browser.storage.local.set({ defaultOn: false });
-  $('reload').hidden = false;
+  releasePlayers();
   return refresh();
 });
 

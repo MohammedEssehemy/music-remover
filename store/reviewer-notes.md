@@ -76,6 +76,11 @@ every site until the user switches a site on in the toolbar popup.
     timing, by file extension or media initiator), media elements that start playing,
     and frames large enough to be a player. New hosts found later are offered in the
     popup ("+" on the toolbar button); nothing is requested without a click.
+  - `release-players.js` runs once in the current tab (popup, through activeTab) when
+    the user switches the add-on on or off there. It pauses and empties the page's
+    audio and video players (not blob: streams), because Firefox otherwise lets the
+    reloaded page reuse the audio an earlier player downloaded, with no request for
+    the add-on to clean. It reads and sends nothing.
   - `settings.siteHosts` remembers which hosts belong to which site. Switching a site
     off gives back its access and its hosts' access (`pruneAccess()` in
     background.js), unless another switched-on site still needs them.
@@ -137,7 +142,8 @@ The linter's one warning (a dynamic `import()` in `ort/ort.wasm.mjs`,
 `ort.env.wasm.wasmPaths` to `browser.runtime.getURL('ort/')`, and the extension's CSP
 (`script-src 'self'`) blocks anything else.
 
-Everything else (background.js, spleeter.js, lib.js, discover.js, popup, options and
+Everything else (background.js, spleeter.js, lib.js, discover.js, release-players.js,
+popup, options and
 the video folder) is our
 own, not minified.
 
