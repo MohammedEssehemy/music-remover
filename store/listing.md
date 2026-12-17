@@ -42,7 +42,7 @@ Good to know
 - The first file after starting Firefox takes a moment longer while the model loads.
 - Works on Firefox for desktop and Android. Slower phones take longer to clean audio files.
 
-Open source: the add-on's code is MIT, at https://github.com/MohammedEssehemy/music-remover
+Open source: the add-on's code is MIT, at https://github.com/MohammedEssehemy/music-remover-firefox-addon
 Models and libraries: Spleeter (Deezer, MIT), DeepFilterNet (MIT/Apache-2.0), onnxruntime-web (MIT), lamejs (LGPL-3.0), mpg123-decoder (MIT, libmpg123 LGPL-2.1).
 
 ## Description (Arabic)
@@ -64,4 +64,4 @@ Models and libraries: Spleeter (Deezer, MIT), DeepFilterNet (MIT/Apache-2.0), on
 - أول ملف بعد ما تفتح Firefox بياخد وقت أطول شوية لحد ما الموديل يتحمّل.
 - شغال على Firefox للكمبيوتر وللأندرويد. الموبايلات الأبطأ بتاخد وقت أطول في تنضيف ملفات الصوت.
 
-الكود مفتوح المصدر برخصة MIT: https://github.com/MohammedEssehemy/music-remover
+الكود مفتوح المصدر برخصة MIT: https://github.com/MohammedEssehemy/music-remover-firefox-addon
