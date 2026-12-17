@@ -17,11 +17,11 @@ screenshots, and paste the privacy policy.
 
 ## Summary (English, max 250 characters)
 
-Removes background music from stories, narration and videos, so only the voice is left. Off until you switch it on for a site. Everything runs on your device: no account, no server, no data collected.
+Removes background music from stories, narration and videos, so only the voice is left. Works on Firefox for desktop and Android. Off until you switch it on for a site. Everything runs on your device: no account, no server, no data collected.
 
 ## Summary (Arabic, not sent: the API refuses Arabic; usable on the Developer Hub if it offers Arabic)
 
-بيشيل موسيقى الخلفية من الحكايات والكتب المسموعة والفيديوهات، ويسيب الصوت بس. مقفول لحد ما تشغّله على الموقع اللي عاوزه. كل المعالجة على جهازك: من غير حساب ولا سيرفر، ومن غير ما أي بيانات تتجمع.
+بيشيل موسيقى الخلفية من الحكايات والكتب المسموعة والفيديوهات، ويسيب الصوت بس. شغال على Firefox للكمبيوتر وللأندرويد. مقفول لحد ما تشغّله على الموقع اللي عاوزه. كل المعالجة على جهازك: من غير حساب ولا سيرفر، ومن غير ما أي بيانات تتجمع.
 
 ## Description (English)
 
