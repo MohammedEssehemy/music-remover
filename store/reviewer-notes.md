@@ -1,10 +1,59 @@
 # Notes for the reviewer
 
-`./sign.sh` sends everything below the line as the version's notes to the
-reviewer, with the source archive made by `./make-source.sh`. When submitting by
-hand instead, paste it into "Notes to Reviewer" and upload that archive.
+`./sign.sh` sends the short notes below as the version's notes to the reviewer
+(AMO takes 3000 characters at most), with the source archive made by
+`./make-source.sh`, which holds this whole file. When submitting by hand, paste the
+short notes into "Notes to Reviewer" and upload that archive.
 
 ---
+
+## Short notes (sent with each version, 3000 characters at most)
+
+Music Remover removes background music from speech, fully on-device (Spleeter and
+DeepFilterNet3 in WebAssembly). Off on every site until the user switches one on.
+Full notes, with checksums and build details: store/reviewer-notes.md in the
+source archive, also at
+https://github.com/MohammedEssehemy/music-remover-firefox-addon/blob/main/store/reviewer-notes.md
+
+Permissions
+- At install: webRequest, webRequestBlocking, storage, activeTab. No host access.
+- Hosts are optional permissions, asked from a click in the popup: switching a site
+  on asks for that site and its subdomains, plus the exact hosts its audio comes
+  from (a CDN, a book player in a frame), shown first and untickable. discover.js
+  finds them by reading addresses only. Switching the site off gives the access
+  back. The all-hosts pattern in optional_permissions is asked for only if the user
+  picks "On for all sites".
+- Requests are touched only when the top-level page is on a switched-on site.
+
+What it does
+- mp3 replies on enabled sites: webRequest.filterResponseData, decoded
+  (mpg123-decoder), Spleeter via onnxruntime-web, re-encoded (lamejs) while they
+  download.
+- Videos: video/content.js routes video elements through an AudioWorklet running
+  DeepFilterNet3. Scripts are registered with contentScripts.register for the
+  allowed sites only.
+- No remote code, no network requests of its own, no data collection.
+
+Third-party code, unmodified from npm (sha256 table in the full notes; ./setup.sh
+fetches them): onnxruntime-web 1.31.1 (readable ort.wasm.mjs), @breezystack/lamejs
+1.2.7, mpg123-decoder 1.0.3. Models: sherpa-onnx Spleeter fp16, DeepFilterNet3.
+The linter warning (dynamic import in ort.wasm.mjs) is onnxruntime loading its own
+glue from the add-on folder.
+
+Built from source: df/df.js and df/df_bg.wasm (DeepFilterNet, pinned commit,
+Cargo.lock, Rust 1.94.0, wasm-pack 0.15.1). Run ./build-wasm-docker.sh /tmp/df
+(Docker only) and compare with df/:
+df_bg.wasm e879d359e8ce1a88ab15dcf8d1eeb9ddec74503b12db57db92ae9a87e20cef31
+df.js 77c9d19904fe74d22546f4fbe269e2be3ae08b6c7579b213254fd184e0232bd8
+
+How to test (no account needed)
+1. In the source folder: python3 -m http.server -d test-page 8000, open
+   localhost port 8000. Click the toolbar button: it lists 127.0.0.1 (second audio
+   and player frame). Switch on, allow, reload, play: only the voice is left.
+2. Real site: https://wahatalhekayat.com/book/cd78da74-05b6-4632-a625-1f02fe9af67e
+   (it also offers online.fliphtml5.com, where the player and audio come from).
+
+## Full notes
 
 Music Remover removes background music from speech, fully on-device. It is off on
 every site until the user switches a site on in the toolbar popup.
