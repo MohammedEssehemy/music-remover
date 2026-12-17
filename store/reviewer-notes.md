@@ -12,12 +12,15 @@ every site until the user switches a site on in the toolbar popup.
 **Permissions**
 - At install it asks for no access to websites: only webRequest,
   webRequestBlocking, storage and activeTab.
-- Host access is requested per site, as optional permissions (`*://*/*` is declared
-  in optional_permissions so that any host can be requested), from a click in the
-  popup or a Save in the settings page:
-  - Switching a site on asks for that site with its subdomains (`*://*.example.com/*`)
-    and, in the same prompt, the exact hosts its audio comes from
-    (`*://cdn.example.net/*`), which the user can untick.
+- Host access is requested per site, as optional permissions. The manifest's
+  optional_permissions lists the pattern for all http and https hosts only so that
+  any single host can be requested; it is never asked for unless the user picks
+  "On for all sites". Requests come from a click in the popup or a Save in the
+  settings page:
+  - Switching a site on asks for that site with its subdomains (example.com and
+    any subdomain of it) and, in the same prompt, the exact hosts its audio comes
+    from (e.g. cdn.example.net only), which the user can untick. The patterns are
+    built by sitePattern() and hostPattern() in lib.js.
   - Those hosts are found by `discover.js`: when the popup opens it runs once on the
     current tab through activeTab, and on switched-on sites it runs as a registered
     content script. It only reads addresses: audio files the page loaded (resource
@@ -27,7 +30,7 @@ every site until the user switches a site on in the toolbar popup.
   - `settings.siteHosts` remembers which hosts belong to which site. Switching a site
     off gives back its access and its hosts' access (`pruneAccess()` in
     background.js), unless another switched-on site still needs them.
-  - "On for all sites" (off by default) asks for `*://*/*`.
+  - "On for all sites" (off by default) asks for all http and https hosts.
 - Why the hosts: the audio usually comes from another host than the page (a CDN, or
   a book player in an iframe, e.g. online.fliphtml5.com on wahatalhekayat.com), and
   filterResponseData needs access to the file's host. Requests are only touched when
@@ -85,7 +88,8 @@ The linter's one warning (a dynamic `import()` in `ort/ort.wasm.mjs`,
 `ort.env.wasm.wasmPaths` to `browser.runtime.getURL('ort/')`, and the extension's CSP
 (`script-src 'self'`) blocks anything else.
 
-Everything else (background.js, spleeter.js, lib.js, popup, options, video/*) is our
+Everything else (background.js, spleeter.js, lib.js, discover.js, popup, options and
+the video folder) is our
 own, not minified.
 
 **How to test**
