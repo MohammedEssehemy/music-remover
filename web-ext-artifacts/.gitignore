@@ -1,4 +1,4 @@
-# Signed builds: sign.sh keeps only the newest, as music-remover-latest.xpi.
+# Signed builds, kept here as music-remover-<version>.xpi, are not in git: they are
+# attached to the GitHub releases (download-signed.mjs).
 *
 !.gitignore
-!music-remover-latest.xpi

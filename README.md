@@ -3,6 +3,7 @@
 إضافة لمتصفح Firefox بتشيل موسيقى الخلفية من الحكايات والكتب المسموعة والفيديوهات، وبتسيب الصوت المتكلم بس. كل المعالجة بتحصل على جهازك، من غير سيرفر ومن غير ما أي بيانات تتجمع.
 
 - **التسطيب:** من [متجر إضافات Firefox](https://addons.mozilla.org/firefox/addon/605d041f4fe447d2bfca/) (بعد ما Mozilla تخلّص مراجعة أول نسخة). شغالة على Firefox للكمبيوتر وللأندرويد.
+- **لحد ما المتجر يوافق:** نزّل آخر ملف `.xpi` من [صفحة الـ Releases](https://github.com/MohammedEssehemy/music-remover-firefox-addon/releases) (نسخ التجربة عليها علامة Pre-release)، وسطّبه بخطوات [INSTALL-ar.md](INSTALL-ar.md). النسخ دي موقّعة من Mozilla بس لسه ما اتراجعتش، ومش بتتحدث لوحدها: لما تحب تحدّث نزّل الأحدث وسطّبه فوقها.
 - **مقفولة على كل المواقع في الأول:** شغّلها على الموقع اللي عاوزه من زرارها في شريط الأدوات. وهي بتتسطّب مش بتطلب أي وصول للمواقع، ولما تشغّلها على موقع بتطلب الموقع ده بس، ومعاه المواقع اللي الصوت بتاعه جاي منها.
 - **ملفات الصوت (mp3):** بتتنضّف وهي بتتحمّل، بموديل **Spleeter** (من Deezer) اللي بيفصل الصوت عن الموسيقى.
 - **الفيديوهات (يوتيوب وغيره):** بتتنضّف وهي شغالة، بموديل **DeepFilterNet**.
@@ -18,6 +19,8 @@
 - **Videos (YouTube and others):** cleaned live while they play with DeepFilterNet3 in an AudioWorklet, about 40 ms late.
 - **Private:** everything runs in the browser on your device. The models ship inside the add-on; it collects no data and makes no network requests of its own ([privacy policy](store/privacy-policy.md)).
 - **Install:** from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/605d041f4fe447d2bfca/).
+- **Until the store approves it:** download the newest `.xpi` from the [Releases page](https://github.com/MohammedEssehemy/music-remover-firefox-addon/releases) (test builds are marked Pre-release) and install it from the file ([steps, in Arabic](INSTALL-ar.md)). These builds are signed by Mozilla but not reviewed yet, and they don't update themselves: install a newer one over it when you want to update.
+- **Releases (developers):** signed `.xpi` files are not in the code; they are attached to GitHub releases. `./sign.sh` uploads a store version and, once Mozilla approves it, tags `v<version>` and makes a release. `./sign-test.sh` makes a test build `<version>.N` (unlisted, signed within minutes, outside the store's review queue) and publishes it as a pre-release. Details in Arabic under "النشر على متجر Firefox".
 - **For reviewers and developers:** how the parts fit and how to rebuild the compiled engine are in [store/reviewer-notes.md](store/reviewer-notes.md); third-party code and licenses in [licenses/README.md](licenses/README.md). The add-on's own code is MIT ([LICENSE](LICENSE)).
 
 The rest of this page (in Arabic) explains how it works and how to build, test and publish it.
@@ -110,7 +113,7 @@ cd music-remover
 ### الخطوة 3: التجربة على Firefox للأندرويد
 
 - **من غير توقيع:** وصّل الموبايل بالكمبيوتر، وشغّل `npx web-ext run -t firefox-android`.
-- **بملف موقّع خاص (unlisted):** `./sign.sh unlisted` بيطلّع ملف `.xpi` موقّع من Mozilla من غير ما الإضافة تظهر في المتجر. طريقة تسطيبه على الموبايل في [INSTALL-ar.md](INSTALL-ar.md).
+- **بملف موقّع خاص (unlisted):** `./sign-test.sh` بيطلّع نسخة تجربة `.xpi` موقّعة من Mozilla من غير ما الإضافة تظهر في المتجر، وبينشرها pre-release على GitHub (التفاصيل تحت في "النشر على متجر Firefox"). طريقة تسطيبه على الموبايل في [INSTALL-ar.md](INSTALL-ar.md).
 
 ## الإعدادات
 
@@ -146,9 +149,12 @@ cd music-remover
 
 ## النشر على متجر Firefox
 
+- **الفكرة:** الملفات الموقّعة (`.xpi`) مش في الكود، بتتحط في [الـ Releases](https://github.com/MohammedEssehemy/music-remover-firefox-addon/releases) على GitHub بس. نسخة المتجر (`./sign.sh`) بتبقى release عادي بعد موافقة Mozilla، ونسخة التجربة (`./sign-test.sh`) بتبقى pre-release على طول. الاتنين بيعملوا tag موقّع `v<version>` على الـ commit اللي اتبنوا منه. لحد ما المتجر يوافق، المستخدمين بيسطّبوا آخر pre-release.
 - **صفحة المتجر:** النصوص بالعربي والإنجليزي والأيقونة والصور في فولدر `store`، وسياسة الخصوصية في `store/privacy-policy.md`.
 - **ملاحظات المراجِع:** في `store/reviewer-notes.md`، تتلزق في خانة "Notes to Reviewer" مع كل نسخة.
-- **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. بعدها بيشغّل `node download-signed.mjs` لوحده، واللي بيسأل Mozilla إذا كانت النسخة اتوافق عليها. لو اتوافق عليها: بينزّل الملف الموقّع باسم `web-ext-artifacts/music-remover-latest.xpi` (والقديم بيتمسح)، ويعمل commit ليه، ويعمل tag `v<version>`، ويعمل push، ويعمل GitHub release والملف متعلّق فيه (النسخة الـ unlisted بتبقى pre-release). النسخة الـ unlisted بيتوافق عليها على طول، أما العامة فبتستنى مراجعة Mozilla (من ساعات لأيام)، فبعد الموافقة شغّل `node download-signed.mjs` تاني. ممكن تشغّله أكتر من مرة من غير مشاكل، وبيعدّي أي خطوة اتعملت قبل كده، و`--no-release` بينزّل الملف بس. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
+- **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. بعدها بيشغّل `node download-signed.mjs` لوحده، واللي بيسأل Mozilla إذا كانت النسخة اتوافق عليها. لو اتوافق عليها: بينزّل الملف الموقّع باسم `web-ext-artifacts/music-remover-<version>.xpi` (الفولدر ده مش في git، والنسخ القديمة بتفضل فيه)، ويعمل tag `v<version>`، ويعمل push، ويعمل GitHub release والملف متعلّق فيه (النسخة الـ unlisted بتبقى pre-release). الملفات الموقّعة بتتنزّل من [صفحة الـ Releases](https://github.com/MohammedEssehemy/music-remover-firefox-addon/releases) بس، مش من الكود. النسخة الـ unlisted بيتوافق عليها على طول، أما العامة فبتستنى مراجعة Mozilla (من ساعات لأيام)، فبعد الموافقة شغّل `node download-signed.mjs` تاني. ممكن تشغّله أكتر من مرة من غير مشاكل، وبيعدّي أي خطوة اتعملت قبل كده، و`--no-release` بينزّل الملف بس. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
+- **نسخة تجربة موقّعة وانت مستني المراجعة:** `./sign-test.sh` بيعمل نسخة موقّعة من الكود الحالي تسطّبها بإيدك (على الكمبيوتر أو الموبايل، بخطوات [INSTALL-ar.md](INSTALL-ar.md)). بيزوّد رقم رابع على النسخة (1.0.2 تبقى 1.0.2.1، وبعدها 1.0.2.2…)، ويوقّعها unlisted، وده بيخلص في دقايق ومش بيدخل طابور مراجعة المتجر. الملف بيتحفظ باسم رقمه `web-ext-artifacts/music-remover-<version>.xpi`، وبعدين زي `./sign.sh` بالظبط: بيتعمل tag وpush، وبيتعمل GitHub pre-release مكتوب عليه إنه نسخة تجربة (`--no-release` لو عاوز الملفات بس من غير ما ينشر حاجة). الرقم الجديد بيتحط في نسخة مؤقتة من الإضافة بس، فـ فولدر المشروع و`manifest.json` مش بيتغيّروا خالص. نسخة المتجر الجاية لازم تبقى أعلى، يعني 1.0.3 بعد 1.0.2.x.
+- **حالة النسخ على Mozilla:** `node amo-api.mjs versions` بيعرض كل النسخ وحالة كل واحدة، من غير ما يغيّر حاجة.
 - **كود المصدر:** Mozilla بتطلبه علشان ملف `df/df_bg.wasm` متجمّع من Rust. `./make-source.sh` بيعمله من آخر commit.
 - **بناء DeepFilterNet:** `build-wasm.sh` مثبّت على نفس الـ commit والـ Cargo.lock ونسخة Rust، والملفات اللي في الإضافة متبنية بـ `build-wasm-docker.sh`، اللي بيطلّعها مطابقة بالظبط كل مرة، ومن غير أي مسارات من جهازك جواها.
 - **ملفات المكتبات:** نفس ملفات npm من غير أي تعديل، وبصماتها (sha256) في `store/reviewer-notes.md`. من onnxruntime-web بنستخدم النسخة المقروءة `ort.wasm.mjs` مش المضغوطة.
