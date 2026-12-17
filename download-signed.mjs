@@ -37,6 +37,10 @@ const get = (url) => fetch(url, { headers: { Authorization: `JWT ${token()}` } }
 // ---- 1. download ----
 const api = `https://addons.mozilla.org/api/v5/addons/addon/${encodeURIComponent(guid)}/versions/v${version}/`;
 const res = await get(api);
+if (res.status === 404) {
+  console.error(`Version ${version} is not on addons.mozilla.org: the upload or its validation did not finish. Run ./sign.sh again.`);
+  process.exit(1);
+}
 if (!res.ok) { console.error(`Version ${version}: ${res.status} ${await res.text()}`); process.exit(1); }
 const { file, channel } = await res.json();
 if (file?.status !== 'public' || !file.url) {

@@ -29,5 +29,5 @@ fi
 # Mozilla's review (hours to days), so don't wait long here: run
 # `node download-signed.mjs` again once it is approved.
 npx -y web-ext sign --channel="$CHANNEL" --artifacts-dir "$TMP/out" --approval-timeout 120000 ${EXTRA[@]+"${EXTRA[@]}"} \
-  || echo "(web-ext stopped waiting; asking AMO for the version's state)"
+  || echo "(web-ext stopped with an error; asking AMO whether the version arrived)"
 node download-signed.mjs
