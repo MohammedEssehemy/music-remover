@@ -1,11 +1,30 @@
-# إضافة مزيل الموسيقى (Music Remover) لمتصفح Firefox
+# مزيل الموسيقى - Music Remover
 
-الإضافة بتشيل موسيقى الخلفية من ملفات الصوت (زي حكايات كتب FlipHTML5)، وبتسيب صوت الراوي. كل المعالجة بتحصل على الجهاز نفسه، من غير سيرفر. فيها موديلين:
+إضافة لمتصفح Firefox بتشيل موسيقى الخلفية من الحكايات والكتب المسموعة والفيديوهات، وبتسيب الصوت المتكلم بس. كل المعالجة بتحصل على جهازك، من غير سيرفر ومن غير ما أي بيانات تتجمع.
 
-- **Spleeter (الافتراضي):** موديل من Deezer بيفصل الصوت عن الموسيقى.
-- **DeepFilterNet3:** موديل لإزالة الضوضاء. أسرع، بس بيكتم الصوت شوية مع الموسيقى.
+- **التسطيب:** من [متجر إضافات Firefox](https://addons.mozilla.org/firefox/addon/605d041f4fe447d2bfca/) (بعد ما Mozilla تخلّص مراجعة أول نسخة). شغالة على Firefox للكمبيوتر وللأندرويد.
+- **مقفولة على كل المواقع في الأول:** شغّلها على الموقع اللي عاوزه من زرارها في شريط الأدوات.
+- **ملفات الصوت (mp3):** بتتنضّف وهي بتتحمّل، بموديل **Spleeter** (من Deezer) اللي بيفصل الصوت عن الموسيقى.
+- **الفيديوهات (يوتيوب وغيره):** بتتنضّف وهي شغالة، بموديل **DeepFilterNet**.
 
-## طريقة الشغل
+![الإضافة على موقع حكايات](store/screenshot-popup.png)
+
+## In English
+
+**Music Remover** is a Firefox add-on (desktop and Android) that removes background music from spoken audio and leaves the voice: stories, audiobooks, lessons, and videos.
+
+- **Off by default:** it runs only on the sites you switch on from its toolbar button.
+- **Audio files (mp3):** cleaned while they download with Spleeter (Deezer's voice/music separation model, via onnxruntime-web), then re-encoded to an mp3 of the same size. Playback starts after a few seconds, and long files work too.
+- **Videos (YouTube and others):** cleaned live while they play with DeepFilterNet3 in an AudioWorklet, about 40 ms late.
+- **Private:** everything runs in the browser on your device. The models ship inside the add-on; it collects no data and makes no network requests of its own ([privacy policy](store/privacy-policy.md)).
+- **Install:** from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/605d041f4fe447d2bfca/).
+- **For reviewers and developers:** how the parts fit and how to rebuild the compiled engine are in [store/reviewer-notes.md](store/reviewer-notes.md); third-party code and licenses in [licenses/README.md](licenses/README.md). The add-on's own code is MIT ([LICENSE](LICENSE)).
+
+The rest of this page (in Arabic) explains how it works and how to build, test and publish it.
+
+## التفاصيل التقنية
+
+### طريقة الشغل
 
 1. لما صفحة تطلب ملف صوت من رابط داخل في الباترنات (من الإعدادات)، الإضافة بتمسك الملف وهو جاي.
 2. بتفك الـ mp3 حتة حتة وهو بيتحمّل (بـ mpg123-decoder)، وتعدّيه على الموديل كل ما يتجمّع جزء كفاية.
@@ -19,7 +38,7 @@
    - **لو الصفحة لغت الطلب (قلبت الصفحة مثلًا):** المعالجة بتقف، والملف اللي بعده بيبدأ على طول.
 5. لو حصل خطأ قبل أول byte، بتشغّل الملف الأصلي.
 
-## الفيديوهات (يوتيوب وغيره)
+### الفيديوهات (يوتيوب وغيره)
 
 الفيديو مش ملف mp3 واحد، فمش بيتنضّف على الشبكة. بدل كده، على المواقع اللي الإضافة شغالة عليها، صوت الفيديو بيعدّي على DeepFilterNet وهو بيتشغّل (live):
 
@@ -32,7 +51,9 @@
 - **فيديوهات من موقع تاني من غير CORS:** بتتساب زي ما هي، لأن المتصفح بيدّي الإضافة صمت بدل صوتها.
 - **الإعداد:** في Settings: "Also clean the sound of videos" وقوة الإزالة بتاعته لوحدها.
 
-## الخطوة 1: تجهيز الموديلات (مرة واحدة على الماك)
+## التطوير
+
+### الخطوة 1: تجهيز الموديلات (مرة واحدة)
 
 **Spleeter ومشفّر وفكّاك الـ mp3:** السكريبت بينزّل 4 حاجات، حوالي 55 MB:
 
@@ -42,7 +63,7 @@
 - **mpg123-decoder (فكّاك mp3 بيشتغل حتة حتة):** في فولدر `mpeg`.
 
 ```bash
-cd story-voice-only
+cd music-remover
 ./setup.sh
 ```
 
@@ -56,7 +77,7 @@ cd story-voice-only
 - **الوقت:** حوالي 5 لـ 10 دقايق أول مرة.
 - **الناتج:** ملفين في فولدر `df`، هما `df.js` و`df_bg.wasm`.
 
-## الخطوة 2: التجربة على Firefox الكمبيوتر
+### الخطوة 2: التجربة على Firefox الكمبيوتر
 
 1. افتح `about:debugging#/runtime/this-firefox`.
 2. اضغط Load Temporary Add-on، واختار ملف `manifest.json`.
@@ -73,20 +94,12 @@ cd story-voice-only
 
 **لو مش شغالة:** في نفس صفحة about:debugging اضغط Inspect جنب الإضافة، وشوف الـ Console. كل ملف بيطبع سطر فيه مدة الصوت ووقت المعالجة.
 
-## الخطوة 3: Firefox على Android
+### الخطوة 3: التجربة على Firefox للأندرويد
 
-الإضافة لازم تتوقّع من Mozilla عشان تتسطب على Firefox العادي على الموبايل. التوقيع ببلاش، و"unlisted" يعني مش هتظهر لحد في المتجر:
+- **من غير توقيع:** وصّل الموبايل بالكمبيوتر، وشغّل `npx web-ext run -t firefox-android`.
+- **بملف موقّع خاص (unlisted):** `./sign.sh unlisted` بيطلّع ملف `.xpi` موقّع من Mozilla من غير ما الإضافة تظهر في المتجر. طريقة تسطيبه على الموبايل في [INSTALL-ar.md](INSTALL-ar.md).
 
-1. اعمل حساب على addons.mozilla.org، وطلّع API key من صفحة Developer Hub.
-2. وقّع الإضافة:
-   ```bash
-   npx web-ext sign --channel=unlisted --api-key=... --api-secret=...
-   ```
-3. هيطلعلك ملف `.xpi`. ابعته للموبايل، وافتحه من Firefox وسطّبه.
-
-**للتجربة السريعة من غير توقيع:** نسخة Firefox Nightly على Android بتقبل إضافات من collection شخصية، أو تقدر تجرب عن طريق `web-ext run -t firefox-android` والموبايل متوصل بالكابل.
-
-## إعدادات
+## الإعدادات
 
 - **صفحة الإعدادات:** من about:addons ← مزيل الموسيقى ← Preferences (على الموبايل: Add-ons ← الإضافة ← Settings).
   - **Run on:** باترن في كل سطر. الافتراضي `*` يعني كل المواقع. `*` معناها أي نص، والباترن بيتطابق مع أي جزء من الرابط، زي `fliphtml5.com` أو `*.example.com/*.mp3`.
@@ -116,12 +129,12 @@ cd story-voice-only
 - **onnxruntime-web:** من Microsoft، برخصة MIT.
 - **lamejs:** مشفّر mp3، برخصة LGPL-3.0.
 - **mpg123-decoder:** فكّاك mp3 من Ethan Halsall برخصة MIT، ومبني على libmpg123 اللي رخصتها LGPL-2.1 ([المصدر](https://github.com/eshaz/wasm-audio-decoders)).
-- **الملفات النظيفة:** للاستخدام الشخصي بس. محتوى الكتب ملك أصحابه.
+- **كود الإضافة نفسه:** برخصة MIT (`LICENSE`).
+- **الصوت اللي بيتنضّف:** للاستخدام الشخصي بس. المحتوى ملك أصحابه.
 
 ## النشر على متجر Firefox
 
 - **صفحة المتجر:** النصوص بالعربي والإنجليزي والأيقونة والصور في فولدر `store`، وسياسة الخصوصية في `store/privacy-policy.md`.
-- **الرخصة:** كود الإضافة نفسه برخصة MIT (`LICENSE`).
 - **ملاحظات المراجِع:** في `store/reviewer-notes.md`، تتلزق في خانة "Notes to Reviewer" مع كل نسخة.
 - **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. الملف الموقّع بيتحفظ باسم `web-ext-artifacts/music-remover-latest.xpi`، والقديم بيتمسح. النسخة العامة بتستنى مراجعة Mozilla (من ساعات لأيام)، فبعد ما تتوافق عليها شغّل `node download-signed.mjs` علشان ينزّل الملف الموقّع بنفس الاسم. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
 - **كود المصدر:** Mozilla بتطلبه علشان ملف `df/df_bg.wasm` متجمّع من Rust. `./make-source.sh` بيعمله من آخر commit.
