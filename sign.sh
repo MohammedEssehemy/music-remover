@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Signs the add-on on addons.mozilla.org and keeps the result as
-# web-ext-artifacts/music-remover-latest.xpi (older signed files are removed).
+# Uploads this version to addons.mozilla.org for signing, then runs
+# download-signed.mjs, which (once approved) keeps the signed file as
+# web-ext-artifacts/music-remover-latest.xpi, tags v<version> and makes the
+# GitHub release.
 # For a listed (public) version it also uploads the source archive, the listing
 # text and the reviewer notes from store/.
 #
@@ -21,18 +23,11 @@ if [ "$CHANNEL" = listed ]; then
   EXTRA=(--upload-source-code "$TMP/source.zip" --amo-metadata "$TMP/metadata.json")
 fi
 
-# A listed version waits for Mozilla's review (hours to days), so don't wait long:
-# once it is approved, `node download-signed.mjs` fetches the signed file.
-if ! npx -y web-ext sign --channel="$CHANNEL" --artifacts-dir "$TMP/out" --approval-timeout 120000 ${EXTRA[@]+"${EXTRA[@]}"}; then
-  ls "$TMP"/out/*.xpi >/dev/null 2>&1 || {
-    echo
-    echo "If the upload went through and only the approval wait ran out, that is normal for a listed version."
-    echo "Once it is approved, run: node download-signed.mjs"
-    exit 1
-  }
-fi
-
-XPI="$(ls "$TMP"/out/*.xpi | head -1)"
-rm -f web-ext-artifacts/*.xpi
-mv "$XPI" web-ext-artifacts/music-remover-latest.xpi
-ls -la web-ext-artifacts/music-remover-latest.xpi
+# web-ext's own download is ignored: download-signed.mjs asks AMO whether the
+# version is approved and, if so, downloads it, tags it and makes the GitHub
+# release. An unlisted version is approved right away; a listed one waits for
+# Mozilla's review (hours to days), so don't wait long here: run
+# `node download-signed.mjs` again once it is approved.
+npx -y web-ext sign --channel="$CHANNEL" --artifacts-dir "$TMP/out" --approval-timeout 120000 ${EXTRA[@]+"${EXTRA[@]}"} \
+  || echo "(web-ext stopped waiting; asking AMO for the version's state)"
+node download-signed.mjs
