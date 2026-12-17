@@ -29,6 +29,7 @@ Music Remover takes the background music out of spoken audio and leaves the voic
 
 How it works
 - Switch it on for a site from the toolbar button (it is off everywhere until you do).
+- It asks for no access to websites when you install it. Switching a site on asks Firefox for that site only, plus the hosts its audio comes from (such as a CDN or a book player), which it shows you first. Switching the site off gives that access back.
 - Audio files (mp3) are cleaned while they download, with Spleeter, an open voice/music separation model. Playback starts after a few seconds, and long files work too.
 - Videos (YouTube and others) are cleaned live while they play, with DeepFilterNet. The sound is about 40 ms late, which you will not notice.
 
@@ -51,6 +52,7 @@ Models and libraries: Spleeter (Deezer, MIT), DeepFilterNet (MIT/Apache-2.0), on
 
 طريقة الشغل
 - شغّله على الموقع اللي عاوزه من زرار الإضافة في شريط الأدوات. هو مقفول على كل المواقع لحد ما تشغّله.
+- وهو بيتسطّب مش بيطلب أي وصول للمواقع. لما تشغّله على موقع، Firefox بيسألك على الموقع ده بس، ومعاه المواقع اللي الصوت جاي منها (زي CDN أو مشغّل الكتاب)، وبيعرضهم عليك الأول. ولما تقفل الموقع، الوصول ده بيرجع.
 - ملفات الصوت (mp3) بتتنضّف وهي بتتحمّل، بموديل Spleeter المفتوح لفصل الصوت عن الموسيقى. التشغيل بيبدأ بعد كام ثانية، والملفات الطويلة بتشتغل كمان.
 - الفيديوهات (يوتيوب وغيره) بتتنضّف وهي شغالة، بموديل DeepFilterNet. الصوت بيتأخر حوالي 40 ms، وده مش بيبان.
 

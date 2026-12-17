@@ -5,12 +5,12 @@
 // The reply stays an mp3 of the original's exact byte length, because Firefox keeps
 // the server's Content-Type and Content-Length whatever an add-on sets.
 import initDf, { df_create, df_get_frame_length, df_process_frame, df_set_atten_lim } from './df/df.js';
-import * as ort from './ort/ort.wasm.min.mjs';
+import * as ort from './ort/ort.wasm.mjs';
 import { createSpleeter } from './spleeter.js';
 import { Mp3Encoder } from './lame/lamejs.js';
 import {
   SAMPLE_RATE, DEFAULT_SETTINGS, makeUrlMatcher, hasAudioExtension, isAudioResponse,
-  siteOf, isSiteOn, concat, mp3Layout, createMp3Writer, createResampler, createEnhancer,
+  siteOf, isSiteOn, setSite, coversSite, hostPattern, neededOrigins, concat, mp3Layout, createMp3Writer, createResampler, createEnhancer,
 } from './lib.js';
 
 ort.env.wasm.wasmPaths = browser.runtime.getURL('ort/');
@@ -27,7 +27,83 @@ function applySettings(s) {
   settings = { ...DEFAULT_SETTINGS, ...s };
   urlMatches = makeUrlMatcher(settings);
   browser.tabs.query({}).then((tabs) => tabs.forEach(showTabState)).catch(() => {});
+  registerScripts();
+  pruneAccess();
 }
+
+// ---- access to websites ------------------------------------------------------
+// See neededOrigins in lib.js. The popup asks Firefox for access and tells us what it
+// asked for and why (an "intent"); the settings change is saved here once Firefox has
+// granted it, so it holds even if the popup closed while Firefox was asking.
+let intent = null; // { origins, site, hosts, enable, defaultOn, at }
+
+async function commitIntent() {
+  if (!intent || Date.now() - intent.at > 10 * 60e3) { intent = null; return false; }
+  if (!(await browser.permissions.contains({ origins: intent.origins }))) return false;
+  const { site, hosts = [], enable, defaultOn } = intent;
+  intent = null;
+  const s = { ...DEFAULT_SETTINGS, ...(await browser.storage.local.get(DEFAULT_SETTINGS)) };
+  const change = {};
+  if (enable) Object.assign(change, setSite(site, true, s));
+  if (defaultOn) change.defaultOn = true;
+  if (site && hosts.length) {
+    change.siteHosts = { ...s.siteHosts, [site]: [...new Set([...(s.siteHosts[site] || []), ...hosts])] };
+  }
+  await browser.storage.local.set(change);
+  return true;
+}
+browser.permissions.onAdded.addListener(() => { commitIntent(); forgetCoveredHosts(); });
+
+// Gives back access the settings no longer need: a site switched off takes the hosts
+// its audio came from with it (unless another site that is on uses them too).
+async function pruneAccess() {
+  const keep = new Set([...neededOrigins(settings), ...(intent?.origins || [])]);
+  const { origins = [] } = await browser.permissions.getAll();
+  const drop = origins.filter((o) => !keep.has(o));
+  if (drop.length) await browser.permissions.remove({ origins: drop }).catch(() => {});
+}
+
+// discover.js runs on the sites switched on and on their audio hosts; video/content.js
+// too when video cleaning is on. Registered again whenever the settings change.
+// Changes are chained so a quick on/off/on never leaves two registrations.
+let registered = Promise.resolve([]);
+function registerScripts() {
+  const matches = neededOrigins(settings);
+  const files = ['discover.js', ...(settings.video ? ['video/content.js'] : [])];
+  registered = registered.then(async (old) => {
+    await Promise.all(old.map((r) => r.unregister().catch(() => {})));
+    if (!matches.length) return [];
+    return Promise.all(files.map((file) => browser.contentScripts.register({
+      matches, js: [{ file }], allFrames: true, runAt: 'document_start',
+    }))).catch((err) => { console.warn('[voice-only] scripts not registered:', err.message); return []; });
+  });
+}
+
+// Hosts a page on a switched-on site gets audio from, without access yet: shown in the
+// popup to allow, with a "+" on the toolbar button.
+const pendingHosts = new Map(); // tabId -> Map(host -> 'audio' | 'player')
+
+async function noteHost(tab, host, kind) {
+  const site = siteOf(tab?.url || '');
+  if (!site || !isSiteOn(site, settings) || coversSite(host, site)) return;
+  if (await browser.permissions.contains({ origins: [hostPattern(host)] })) return;
+  const hosts = pendingHosts.get(tab.id) || new Map();
+  if (hosts.get(host) === 'audio') return;
+  hosts.set(host, kind);
+  pendingHosts.set(tab.id, hosts);
+  showCount(tab.id);
+}
+
+async function forgetCoveredHosts() {
+  for (const [tabId, hosts] of pendingHosts) {
+    for (const host of hosts.keys()) {
+      if (await browser.permissions.contains({ origins: [hostPattern(host)] })) hosts.delete(host);
+    }
+    if (!hosts.size) pendingHosts.delete(tabId);
+    showCount(tabId);
+  }
+}
+
 browser.storage.local.get(DEFAULT_SETTINGS).then(applySettings);
 browser.storage.onChanged.addListener(() => browser.storage.local.get(DEFAULT_SETTINGS).then(applySettings));
 
@@ -36,7 +112,8 @@ const cleanedCount = new Map(); // tabId -> files cleaned since the page loaded
 
 function showCount(tabId) {
   const n = cleanedCount.get(tabId) || 0;
-  browser.browserAction.setBadgeText({ tabId, text: n ? String(n) : null }).catch(() => {});
+  const more = pendingHosts.get(tabId)?.size > 0; // audio from a host not allowed yet
+  browser.browserAction.setBadgeText({ tabId, text: more ? '+' : n ? String(n) : null }).catch(() => {});
 }
 
 // Toolbar icon and tooltip follow the on/off state of the tab's site.
@@ -54,10 +131,15 @@ function countCleaned(tabId) {
   cleanedCount.set(tabId, (cleanedCount.get(tabId) || 0) + 1);
   showCount(tabId);
 }
-browser.tabs.onRemoved.addListener((tabId) => cleanedCount.delete(tabId));
+browser.tabs.onRemoved.addListener((tabId) => { cleanedCount.delete(tabId); pendingHosts.delete(tabId); });
 
 browser.runtime.onMessage.addListener((msg, sender) => {
-  if (msg?.type === 'tabInfo') return Promise.resolve({ cleaned: cleanedCount.get(msg.tabId) || 0 });
+  if (msg?.type === 'tabInfo') {
+    const hosts = [...(pendingHosts.get(msg.tabId) || [])].map(([host, kind]) => ({ host, kind }));
+    return Promise.resolve({ cleaned: cleanedCount.get(msg.tabId) || 0, hosts });
+  }
+  if (msg?.type === 'sourceHost' && sender.tab) { noteHost(sender.tab, msg.host, msg.kind); return undefined; }
+  if (msg?.type === 'intent') { intent = { ...msg.intent, at: Date.now() }; return commitIntent(); }
   if (msg?.type === 'videoConfig') { // from video/content.js, in any frame of a tab
     const page = sender.tab?.url || sender.url || '';
     const on = settings.video && isSiteOn(siteOf(page), settings) && urlMatches(sender.url || page, page);
@@ -277,7 +359,8 @@ function wanted(d) {
 
 // A new page in a tab starts its count again.
 browser.webRequest.onBeforeRequest.addListener((d) => {
-  if (cleanedCount.delete(d.tabId)) showCount(d.tabId);
+  const had = cleanedCount.delete(d.tabId) | pendingHosts.delete(d.tabId);
+  if (had) showCount(d.tabId);
 }, { ...ALL, types: ['main_frame'] });
 
 // For URLs that look like audio files, ask for the whole file, so the player never

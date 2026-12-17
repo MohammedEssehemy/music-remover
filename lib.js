@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   engine: 'spleeter', // 'spleeter' (voice/music separation) or 'deepfilternet' (noise removal)
   spleeterBias: 6,    // how hard Spleeter leans towards calling a sound music (1 = model default)
   dfnAtten: 30,       // DeepFilterNet attenuation limit in dB (100 = full)
+  siteHosts: {},      // site -> other hosts its audio comes from, allowed with it
   video: true,        // also clean videos' sound, live, with DeepFilterNet
   videoAtten: 30,     // its attenuation limit in dB
 };
@@ -22,7 +23,7 @@ export function siteOf(url) {
   } catch { return ''; }
 }
 
-const coversSite = (site, d) => site === d || site.endsWith('.' + d);
+export const coversSite = (site, d) => site === d || site.endsWith('.' + d);
 
 // The site's own on/off rule: the most specific entry covering it (a subdomain beats
 // its parent domain), or null if it has none.
@@ -34,6 +35,23 @@ export function siteRule(site, { enabledSites, disabledSites }) {
     }
   }
   return best;
+}
+
+// ---- access to websites ------------------------------------------------------
+// The add-on asks for no site at install. Switching a site on asks Firefox for that
+// site (with its subdomains) and for the other hosts its audio comes from (a CDN, a
+// book player in a frame), each by exact host. "On for all sites" asks for all sites.
+// settings.siteHosts remembers which extra hosts belong to which site, so switching
+// the site off gives their access back too.
+const exactOnly = (h) => /^[\d.]+$|[:\[]/.test(h) || !h.includes('.'); // IPs, localhost
+export const ALL_SITES = '*://*/*';
+export const sitePattern = (site) => (exactOnly(site) ? `*://${site}/*` : `*://*.${site}/*`);
+export const hostPattern = (host) => `*://${host}/*`;
+
+// The origins the current settings need, as Firefox match patterns.
+export function neededOrigins({ defaultOn, enabledSites, siteHosts = {} }) {
+  if (defaultOn) return [ALL_SITES];
+  return [...new Set(enabledSites.flatMap((s) => [sitePattern(s), ...(siteHosts[s] || []).map(hostPattern)]))];
 }
 
 export function isSiteOn(site, settings) {

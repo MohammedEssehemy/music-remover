@@ -14,7 +14,11 @@
   #why { margin: 0 12px 12px; font-size: 12px; opacity: .7; }
   .stats { border-top: 1px solid var(--line); padding: 10px 12px; }
   .stats b { display: block; font-size: 18px; }
-  #reload { margin: 0 12px 12px; font: inherit; padding: 4px 12px; }
+  #hosts { margin: 0 12px 10px; text-align: start; font-size: 13px; }
+  #hosts p { margin: 0 0 4px; font-weight: 600; }
+  #hostList label { display: flex; gap: 6px; align-items: center; word-break: break-all; }
+  #hostList small { opacity: .7; }
+  #reload, #grant { margin: 0 12px 12px; font: inherit; padding: 4px 12px; }
   footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); }
   footer label { display: flex; gap: 6px; align-items: center; }
   #settings { all: unset; cursor: pointer; text-decoration: underline; }
@@ -30,6 +34,11 @@
 </button>
 <p id="state"></p>
 <p id="why"></p>
+<div id="hosts" hidden>
+  <p id="hostsTitle"></p>
+  <div id="hostList"></div>
+</div>
+<button id="grant" hidden>Allow these</button>
 <button id="reload" hidden>Reload page to apply</button>
 
 <div class="stats">Files cleaned on this page<b id="count">0</b></div>

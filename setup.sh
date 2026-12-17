@@ -15,9 +15,9 @@ trap 'rm -rf "$TMP"' EXIT
 cd "$TMP"
 npm pack --silent "onnxruntime-web@$ORT_VERSION" >/dev/null
 tar xzf onnxruntime-web-*.tgz
-mkdir -p "$EXT/ort"
-# Unmodified, with its source map (so Firefox finds it and reviewers can match the file).
-cp package/dist/ort.wasm.min.mjs package/dist/ort.wasm.min.mjs.map package/dist/ort-wasm-simd-threaded.mjs package/dist/ort-wasm-simd-threaded.wasm "$EXT/ort/"
+rm -rf "$EXT/ort" && mkdir -p "$EXT/ort"
+# Unmodified. The readable (not minified) build, so it is easy to review.
+cp package/dist/ort.wasm.mjs package/dist/ort-wasm-simd-threaded.mjs package/dist/ort-wasm-simd-threaded.wasm "$EXT/ort/"
 
 npm pack --silent "@breezystack/lamejs@$LAME_VERSION" >/dev/null
 mkdir lame && tar xzf breezystack-lamejs-*.tgz -C lame

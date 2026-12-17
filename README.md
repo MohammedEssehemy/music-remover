@@ -3,7 +3,7 @@
 إضافة لمتصفح Firefox بتشيل موسيقى الخلفية من الحكايات والكتب المسموعة والفيديوهات، وبتسيب الصوت المتكلم بس. كل المعالجة بتحصل على جهازك، من غير سيرفر ومن غير ما أي بيانات تتجمع.
 
 - **التسطيب:** من [متجر إضافات Firefox](https://addons.mozilla.org/firefox/addon/605d041f4fe447d2bfca/) (بعد ما Mozilla تخلّص مراجعة أول نسخة). شغالة على Firefox للكمبيوتر وللأندرويد.
-- **مقفولة على كل المواقع في الأول:** شغّلها على الموقع اللي عاوزه من زرارها في شريط الأدوات.
+- **مقفولة على كل المواقع في الأول:** شغّلها على الموقع اللي عاوزه من زرارها في شريط الأدوات. وهي بتتسطّب مش بتطلب أي وصول للمواقع، ولما تشغّلها على موقع بتطلب الموقع ده بس، ومعاه المواقع اللي الصوت بتاعه جاي منها.
 - **ملفات الصوت (mp3):** بتتنضّف وهي بتتحمّل، بموديل **Spleeter** (من Deezer) اللي بيفصل الصوت عن الموسيقى.
 - **الفيديوهات (يوتيوب وغيره):** بتتنضّف وهي شغالة، بموديل **DeepFilterNet**.
 
@@ -13,7 +13,7 @@
 
 **Music Remover** is a Firefox add-on (desktop and Android) that removes background music from spoken audio and leaves the voice: stories, audiobooks, lessons, and videos.
 
-- **Off by default:** it runs only on the sites you switch on from its toolbar button.
+- **Off by default:** it runs only on the sites you switch on from its toolbar button. It asks for no access to websites at install. Switching a site on asks Firefox for that site only, plus the hosts its audio comes from (a CDN, a player in a frame), which you can see and untick.
 - **Audio files (mp3):** cleaned while they download with Spleeter (Deezer's voice/music separation model, via onnxruntime-web), then re-encoded to an mp3 of the same size. Playback starts after a few seconds, and long files work too.
 - **Videos (YouTube and others):** cleaned live while they play with DeepFilterNet3 in an AudioWorklet, about 40 ms late.
 - **Private:** everything runs in the browser on your device. The models ship inside the add-on; it collects no data and makes no network requests of its own ([privacy policy](store/privacy-policy.md)).
@@ -73,20 +73,33 @@ cd music-remover
 ./build-wasm.sh
 ```
 
+أو جوه Docker على أي جهاز، من غير ما تسطّب Rust (الصورة في `build/Dockerfile`):
+
+```bash
+./build-wasm-docker.sh
+```
+
 - **أول مرة:** لو Rust مش متسطب، السكريبت هيقولك تسطّبه بـ `brew install rustup && rustup-init -y`.
 - **الوقت:** حوالي 5 لـ 10 دقايق أول مرة.
 - **الناتج:** ملفين في فولدر `df`، هما `df.js` و`df_bg.wasm`.
+- **الملفات اللي في الإضافة متبنية بـ Docker:** `build-wasm-docker.sh` بيطلّعها مطابقة بالظبط. البناء على الماك مباشرة بيشتغل، بس الملف بيطلع مختلف شوية، لأن أدوات wasm-pack بتاعة الماك مختلفة.
 
 ### الخطوة 2: التجربة على Firefox الكمبيوتر
 
 1. افتح `about:debugging#/runtime/this-firefox`.
 2. اضغط Load Temporary Add-on، واختار ملف `manifest.json`.
-3. افتح رابط ملف صوت مباشرة، زي:
+3. **صفحة التجربة المحلية:** فيها ملف mp3 وفيديو، صوت متكلم فوق موسيقى، وكلهم متولّدين بـ `test-page/make-samples.sh`:
+   ```bash
+   python3 -m http.server -d test-page 8000
+   ```
+   افتح http://localhost:8000 وشغّل الإضافة على الموقع. فيها كمان ملف صوت ومشغّل جوه iframe جايين من 127.0.0.1، علشان تجرّب حالة الصوت اللي جاي من موقع تاني.
+4. أو افتح رابط ملف صوت مباشرة، زي:
    `https://online.fliphtml5.com/mmlor/oewb/files/pageConfig/3e27effa5307732eea1340814cb09458.mp3`
    لازم تسمع الكلام من غير موسيقى.
-4. افتح الكتاب على الموقع وجرب.
-5. **الإضافة مقفولة على كل المواقع افتراضيًا.** اضغط أيقونتها في شريط الأدوات، هيفتح popup زي uBlock:
+5. افتح الكتاب على الموقع وجرب.
+6. **الإضافة مقفولة على كل المواقع افتراضيًا.** اضغط أيقونتها في شريط الأدوات، هيفتح popup زي uBlock:
    - **زرار الـ power:** بيشغّل الإضافة أو يقفلها على الموقع اللي انت فيه، وكمان على الـ subdomains بتاعته. لو الصوت كان اتحمّل، اضغط Reload page to apply.
+   - **الوصول للمواقع:** الإضافة بتتسطّب من غير ما تطلب أي وصول للمواقع. لما تشغّلها على موقع، Firefox بيسألك مرة واحدة على الموقع ده (والـ subdomains بتاعته)، ومعاه المواقع اللي الصوت بتاعه جاي منها، زي CDN أو مشغّل جوه iframe. الـ popup بيعرض المواقع دي قبل ما تشغّل، وتقدر تشيل العلامة من أي واحد. لو الصفحة جابت صوت بعدين من موقع جديد، الأيقونة بيظهر عليها "+"، والـ popup بيعرضه مع زرار Allow these. ولما تقفل الموقع، الإضافة بترجّع الوصول للموقع ده وللمواقع اللي كانت تبعه. السماح بيفضل محفوظ، فمش هيتطلب تاني غير لو ظهر موقع جديد.
    - **On for all sites:** بيخليها شغالة افتراضيًا على كل المواقع. المواقع اللي قفلتها بزرار الـ power بتفضل مقفولة.
    - **السطر الصغير تحت الحالة:** بيقولك الحالة دي جاية منين: قاعدة إنت عملتها للموقع، ولا الافتراضي.
    - **الرقم:** عدد ملفات الصوت اللي اتنضفت في الصفحة، وبيظهر برضه على الأيقونة.
@@ -120,6 +133,7 @@ cd music-remover
 - **السرعة على الماك (M4):** Spleeter أسرع من مدة الصوت بحوالي 8 مرات، وDeepFilterNet بحوالي 7 مرات.
 - **على الموبايل:** وقت المعالجة أطول من الكمبيوتر. قيسه من الـ Console أول مرة.
 - **صوت من غير امتداد في الرابط:** لو المشغّل طلب جزء من الملف (Range) والسيرفر رد بـ 206، الملف بيعدّي زي ما هو من غير معالجة.
+- **فيديو جوه iframe من موقع تاني (زي فيديو يوتيوب متضمّن في صفحة):** بيشتغل بعد ما تسمح بموقع الـ iframe، والـ popup بيعرضه عليك لو كان كبير كفاية يبان إنه مشغّل.
 - **أصوات قصيرة زي أصوات الأزرار:** هتتعالج هي كمان. لو مش عاوز كده، ضيفها في Ignore.
 
 ## الرخص
@@ -138,4 +152,5 @@ cd music-remover
 - **ملاحظات المراجِع:** في `store/reviewer-notes.md`، تتلزق في خانة "Notes to Reviewer" مع كل نسخة.
 - **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. بعدها بيشغّل `node download-signed.mjs` لوحده، واللي بيسأل Mozilla إذا كانت النسخة اتوافق عليها. لو اتوافق عليها: بينزّل الملف الموقّع باسم `web-ext-artifacts/music-remover-latest.xpi` (والقديم بيتمسح)، ويعمل commit ليه، ويعمل tag `v<version>`، ويعمل push، ويعمل GitHub release والملف متعلّق فيه (النسخة الـ unlisted بتبقى pre-release). النسخة الـ unlisted بيتوافق عليها على طول، أما العامة فبتستنى مراجعة Mozilla (من ساعات لأيام)، فبعد الموافقة شغّل `node download-signed.mjs` تاني. ممكن تشغّله أكتر من مرة من غير مشاكل، وبيعدّي أي خطوة اتعملت قبل كده، و`--no-release` بينزّل الملف بس. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
 - **كود المصدر:** Mozilla بتطلبه علشان ملف `df/df_bg.wasm` متجمّع من Rust. `./make-source.sh` بيعمله من آخر commit.
-- **بناء DeepFilterNet:** `build-wasm.sh` مثبّت على نفس الـ commit والـ Cargo.lock ونسخة Rust، وبيطلّع `df_bg.wasm` مطابق بالظبط للي في الإضافة.
+- **بناء DeepFilterNet:** `build-wasm.sh` مثبّت على نفس الـ commit والـ Cargo.lock ونسخة Rust، والملفات اللي في الإضافة متبنية بـ `build-wasm-docker.sh`، اللي بيطلّعها مطابقة بالظبط كل مرة، ومن غير أي مسارات من جهازك جواها.
+- **ملفات المكتبات:** نفس ملفات npm من غير أي تعديل، وبصماتها (sha256) في `store/reviewer-notes.md`. من onnxruntime-web بنستخدم النسخة المقروءة `ort.wasm.mjs` مش المضغوطة.

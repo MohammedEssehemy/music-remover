@@ -9,6 +9,9 @@
   no network requests of its own.
 - It reads the audio that pages you visit already download, only on sites you
   switch it on for, and only to remove the music before the page plays it.
+- It asks for access only to the sites you switch on and the hosts their audio comes
+  from, shown to you first. Switching a site off gives that access back, and you can
+  remove any of it at any time in Firefox's add-on settings.
 - Your settings (the sites you switched on or off, and your preferences) are kept
   in the browser's own extension storage on your device. They are not synced or
   sent anywhere, and are removed when you remove the add-on.

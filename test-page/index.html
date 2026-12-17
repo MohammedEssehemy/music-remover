@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Remover test page</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em; } audio, video { width: 100%; } iframe { width: 100%; height: 160px; border: 1px solid #8888; }</style>
+<h1>Music Remover test page</h1>
+<p>Open this page as <b>http://localhost:PORT/</b>. The files are a synthetic narrator reading over generated
+music (see <code>make-samples.sh</code>). The second audio and the player load from <b>127.0.0.1</b>, which the
+browser treats as another site, like a CDN or a book player in a frame.</p>
+<ol>
+  <li>Play the first audio with the add-on off: you hear the music.</li>
+  <li>Click the toolbar button. It lists 127.0.0.1 under "Switching on also allows audio from". Switch the site on,
+    allow it in Firefox's prompt, and press "Reload page to apply".</li>
+  <li>Play the audios again: the music is gone (each file is cleaned as it downloads; the badge counts them).
+    The video's sound is cleaned live while it plays.</li>
+  <li>Unticked hosts are offered again later: the toolbar button shows "+" when a page on a switched-on site
+    gets audio from a host that is not allowed yet.</li>
+</ol>
+<h2>Audio file from this site</h2>
+<audio controls preload="none" src="sample.mp3"></audio>
+<h2>Audio file from another site (127.0.0.1)</h2>
+<audio controls preload="none" id="other"></audio>
+<h2>Player in a frame from another site (127.0.0.1)</h2>
+<iframe id="player" title="player"></iframe>
+<h2>Video</h2>
+<video controls preload="none" src="sample.webm"></video>
+<script>
+  const other = `http://127.0.0.1:${location.port}`;
+  document.getElementById('other').src = `${other}/sample.mp3`;
+  document.getElementById('player').src = `${other}/player.html`;
+</script>
