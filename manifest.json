@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "مزيل الموسيقى - Music Remover",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "homepage_url": "https://github.com/MohammedEssehemy/music-remover-firefox-addon",
   "description": "Removes background music from narration and video sound, on your device (Spleeter, DeepFilterNet3).",
   "browser_specific_settings": {
