@@ -21,13 +21,18 @@ if [ "$CHANNEL" = listed ]; then
   EXTRA=(--upload-source-code "$TMP/source.zip" --amo-metadata "$TMP/metadata.json")
 fi
 
-npx -y web-ext sign --channel="$CHANNEL" --artifacts-dir "$TMP/out" ${EXTRA[@]+"${EXTRA[@]}"}
-
-XPI="$(ls "$TMP"/out/*.xpi 2>/dev/null | head -1 || true)"
-if [ -z "$XPI" ]; then
-  echo "Uploaded, but no signed file yet (still waiting for approval). Download it later from the Developer Hub."
-  exit 0
+# A listed version waits for Mozilla's review (hours to days), so don't wait long:
+# once it is approved, `node download-signed.mjs` fetches the signed file.
+if ! npx -y web-ext sign --channel="$CHANNEL" --artifacts-dir "$TMP/out" --approval-timeout 120000 ${EXTRA[@]+"${EXTRA[@]}"}; then
+  ls "$TMP"/out/*.xpi >/dev/null 2>&1 || {
+    echo
+    echo "If the upload went through and only the approval wait ran out, that is normal for a listed version."
+    echo "Once it is approved, run: node download-signed.mjs"
+    exit 1
+  }
 fi
+
+XPI="$(ls "$TMP"/out/*.xpi | head -1)"
 rm -f web-ext-artifacts/*.xpi
 mv "$XPI" web-ext-artifacts/music-remover-latest.xpi
 ls -la web-ext-artifacts/music-remover-latest.xpi

@@ -123,6 +123,6 @@ cd story-voice-only
 - **صفحة المتجر:** النصوص بالعربي والإنجليزي والأيقونة والصور في فولدر `store`، وسياسة الخصوصية في `store/privacy-policy.md`.
 - **الرخصة:** كود الإضافة نفسه برخصة MIT (`LICENSE`).
 - **ملاحظات المراجِع:** في `store/reviewer-notes.md`، تتلزق في خانة "Notes to Reviewer" مع كل نسخة.
-- **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. الملف الموقّع بيتحفظ باسم `web-ext-artifacts/music-remover-latest.xpi`، والقديم بيتمسح. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
+- **التوقيع والرفع:** `./sign.sh` (أو `./sign.sh unlisted`) بيرفع النسخة، ومع النسخة العامة بيبعت كود المصدر ونصوص المتجر وملاحظات المراجِع. الملف الموقّع بيتحفظ باسم `web-ext-artifacts/music-remover-latest.xpi`، والقديم بيتمسح. النسخة العامة بتستنى مراجعة Mozilla (من ساعات لأيام)، فبعد ما تتوافق عليها شغّل `node download-signed.mjs` علشان ينزّل الملف الموقّع بنفس الاسم. المفاتيح بتتحط في متغيرات البيئة `WEB_EXT_API_KEY` و`WEB_EXT_API_SECRET`.
 - **كود المصدر:** Mozilla بتطلبه علشان ملف `df/df_bg.wasm` متجمّع من Rust. `./make-source.sh` بيعمله من آخر commit.
 - **بناء DeepFilterNet:** `build-wasm.sh` مثبّت على نفس الـ commit والـ Cargo.lock ونسخة Rust، وبيطلّع `df_bg.wasm` مطابق بالظبط للي في الإضافة.

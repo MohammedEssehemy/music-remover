@@ -21,6 +21,7 @@ print(json.dumps({
     'summary': {'en-US': section('Summary (English')},
     'description': {'en-US': section('Description (English') + '\n\n' + '—' * 10 + '\n\n' + section('Description (Arabic')},
     'categories': ['photos-music-videos'],
+    'tags': ['music', 'mp3', 'youtube', 'privacy', 'streaming'],  # from AMO's fixed list
     'version': {
         'license': 'MIT',
         'approval_notes': notes.split('\n---\n', 1)[1].strip(),
